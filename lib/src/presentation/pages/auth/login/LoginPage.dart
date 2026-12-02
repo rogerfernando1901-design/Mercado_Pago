@@ -1,3 +1,4 @@
+import 'package:ecommerce_flutter/src/domain/utils/Resource.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_flutter/src/presentation/widgets/DefaultTextField.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -33,6 +34,25 @@ class _LoginPageState extends State<LoginPage> {
         child: Stack(
           alignment: Alignment.center,
           children: [
+            StreamBuilder(
+              stream: _loginBlocCubit?.responseStream,
+              builder: (context, snapshot) {
+                final state = snapshot.data;
+                if (state is Error) {
+                  Fluttertoast.showToast(
+                    msg: state.message,
+                    toastLength: Toast.LENGTH_LONG,
+                  );
+                } else if (state is Success) {
+                  Fluttertoast.showToast(
+                    msg: 'Login exitoso',
+                    toastLength: Toast.LENGTH_LONG,
+                  );
+                }
+                return Container();
+              },
+            ),
+
             Image.asset(
               'assets/img/background2.jpg',
               width: MediaQuery.of(context).size.width,
