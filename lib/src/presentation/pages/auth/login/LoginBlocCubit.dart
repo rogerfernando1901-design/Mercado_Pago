@@ -1,14 +1,16 @@
 import 'package:ecommerce_flutter/src/data/dataSource/remote/services/AuthService.dart';
 import 'package:ecommerce_flutter/src/domain/models/AuthResponse.dart';
+import 'package:ecommerce_flutter/src/domain/useCases/auth/AuthUseCases.dart';
+import 'package:ecommerce_flutter/src/domain/useCases/auth/LoginUseCase.dart';
 import 'package:ecommerce_flutter/src/domain/utils/Resource.dart';
 import 'package:ecommerce_flutter/src/presentation/pages/auth/login/LoginBlocState.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
 class LoginBlocCubit extends Cubit<LoginBlocState> {
-  LoginBlocCubit() : super(LoginInitial());
+  AuthUseCases authUseCases;
 
-  AuthService authService = AuthService();
+  LoginBlocCubit(this.authUseCases) : super(LoginInitial());
 
   final _responseController = BehaviorSubject<Resource>();
   final _emailController = BehaviorSubject<String>();
@@ -38,7 +40,8 @@ class LoginBlocCubit extends Cubit<LoginBlocState> {
   }
 
   void login() async {
-    Resource response = await authService.login(
+    _responseController.add(Loading());
+    Resource response = await authUseCases.login.run(
       _emailController.value,
       _passwordController.value,
     );

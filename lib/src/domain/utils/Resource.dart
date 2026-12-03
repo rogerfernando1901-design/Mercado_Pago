@@ -10,7 +10,7 @@ class Success<T> extends Resource<T> {
   Success(this.data);
 }
 
-class Error<T> extends Resource {
+class Error<T> extends Resource<T> {
   final String message;
 
   Error(this.message);

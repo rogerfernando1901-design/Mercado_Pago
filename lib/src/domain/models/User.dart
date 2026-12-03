@@ -1,45 +1,53 @@
 import 'package:ecommerce_flutter/src/domain/models/Role.dart';
 
 class User {
-  final String email;
-  final int id;
-  final String image;
-  final String lastname;
+  final int? id;
   final String name;
-  final dynamic notificationToken;
+  final String lastname;
+  final String email;
   final String phone;
-  final List<Role> roles;
+  final String? password;
+  final String? image;
+  final String? notificationToken;
+  final List<Role>? roles;
 
   User({
-    required this.email,
-    required this.id,
-    required this.image,
-    required this.lastname,
+    this.id,
     required this.name,
-    required this.notificationToken,
+    required this.lastname,
+    required this.email,
     required this.phone,
-    required this.roles,
+    this.password,
+    this.image,
+    this.notificationToken,
+    this.roles,
   });
 
   factory User.fromJson(Map<String, dynamic> json) => User(
-    email: json["email"],
-    id: json["id"],
-    image: json["image"],
-    lastname: json["lastname"],
+    id: json["id"] ?? 0,
     name: json["name"],
-    notificationToken: json["notification_token"],
+    lastname: json["lastname"],
+    email: json["email"],
     phone: json["phone"],
-    roles: List<Role>.from(json["roles"].map((x) => Role.fromJson(x))),
+    image: json["image"] ?? '',
+    password: json["password"] ?? '',
+    notificationToken: json["notification_token"] ?? '',
+    roles: json["roles"] != null
+        ? List<Role>.from(json["roles"].map((x) => Role.fromJson(x)))
+        : [],
   );
 
   Map<String, dynamic> toJson() => {
-    "email": email,
     "id": id,
-    "image": image,
-    "lastname": lastname,
     "name": name,
-    "notification_token": notificationToken,
+    "lastname": lastname,
+    "email": email,
     "phone": phone,
-    "roles": List<dynamic>.from(roles.map((x) => x.toJson())),
+    "image": image,
+    "password": password,
+    "notification_token": notificationToken,
+    "roles": roles != null
+        ? List<dynamic>.from(roles!.map((x) => x.toJson()))
+        : [],
   };
 }
