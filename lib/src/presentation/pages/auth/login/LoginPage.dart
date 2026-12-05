@@ -1,12 +1,14 @@
+import 'package:ecommerce_flutter/src/domain/models/AuthResponse.dart';
 import 'package:ecommerce_flutter/src/domain/utils/Resource.dart';
 import 'package:ecommerce_flutter/src/presentation/pages/auth/login/LoginContent.dart';
-import 'package:ecommerce_flutter/src/presentation/pages/auth/login/LoginResponse.dart';
+import 'package:ecommerce_flutter/src/presentation/pages/auth/login/bloc/LoginEvent.dart';
+import 'package:ecommerce_flutter/src/presentation/pages/auth/login/bloc/LoginState.dart';
 import 'package:flutter/material.dart';
 import 'package:ecommerce_flutter/src/presentation/widgets/DefaultTextField.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:fluttertoast/fluttertoast.dart';
 
-import 'LoginBlocCubit.dart';
+import 'bloc/LoginBloc.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -16,29 +18,58 @@ class LoginPage extends StatefulWidget {
 }
 
 class _LoginPageState extends State<LoginPage> {
-  LoginBlocCubit? _loginBlocCubit;
+  LoginBloc? _bloc;
 
   @override
   void initState() {
     super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-      _loginBlocCubit?.dispose();
-    });
+    // WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+    //   _bloc?.dispose();
+    // });
   }
 
   @override
   Widget build(BuildContext context) {
-    _loginBlocCubit = BlocProvider.of<LoginBlocCubit>(context, listen: false);
+    _bloc = BlocProvider.of<LoginBloc>(context, listen: false);
 
     return Scaffold(
       body: Container(
         width: double.infinity,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            LoginResponse(_loginBlocCubit),
-            LoginContent(_loginBlocCubit),
-          ],
+        child: BlocListener<LoginBloc, LoginState>(
+          listener: (context, state) {
+            final responseState = state.response;
+            if (responseState is Error) {
+              Fluttertoast.showToast(
+                msg: responseState.message,
+                toastLength: Toast.LENGTH_LONG,
+              );
+            } else if (responseState is Success) {
+              final authResponse = responseState.data as AuthResponse;
+              // _bloc?.add(LoginFormReset());
+              _bloc?.add(LoginSaveUserSession(authResponse: authResponse));
+              WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+                Navigator.pushNamedAndRemoveUntil(
+                  context,
+                  'roles',
+                  (route) => false,
+                );
+              });
+            }
+          },
+          child: BlocBuilder<LoginBloc, LoginState>(
+            builder: (context, state) {
+              final responseState = state.response;
+              if (responseState is Loading) {
+                return Stack(
+                  children: [
+                    LoginContent(_bloc, state),
+                    Center(child: CircularProgressIndicator()),
+                  ],
+                );
+              }
+              return LoginContent(_bloc, state);
+            },
+          ),
         ),
       ),
     );

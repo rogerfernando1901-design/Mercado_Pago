@@ -5,23 +5,27 @@ class DefaultTextField extends StatelessWidget {
   String? errorText;
   IconData icon;
   Function(String) onChanged;
+  String? Function(String?)? validator;
   bool obscureText;
 
   DefaultTextField({
+    Key? key,
     required this.label,
     required this.icon,
     required this.onChanged,
     this.errorText,
+    this.validator,
     this.obscureText = false,
-  });
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
       obscureText: obscureText,
       onChanged: (text) {
         onChanged(text);
       },
+      validator: validator,
       decoration: InputDecoration(
         label: Text(label, style: TextStyle(color: Colors.white)),
         errorText: errorText,
