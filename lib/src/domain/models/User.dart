@@ -2,12 +2,12 @@ import 'package:ecommerce_flutter/src/domain/models/Role.dart';
 
 class User {
   final int? id;
-  final String name;
-  final String lastname;
-  final String email;
-  final String phone;
+  String name;
+  String lastname;
+  final String? email;
+  String phone;
   final String? password;
-  final String? image;
+  String? image;
   final String? notificationToken;
   final List<Role>? roles;
 
@@ -15,7 +15,7 @@ class User {
     this.id,
     required this.name,
     required this.lastname,
-    required this.email,
+    this.email,
     required this.phone,
     this.password,
     this.image,
